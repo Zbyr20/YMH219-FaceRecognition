@@ -96,7 +96,7 @@ namespace FaceRecognition.Vision
                 Directory.CreateDirectory(CaptureFolder);
                 string label = p != null && p.IsKnown ? FaceDataset.NormalizeLabel(p.Label) : "bilinmiyor";
                 string file = Path.Combine(CaptureFolder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + "_" + label + ".png");
-                Cv2.ImWrite(file, crop);
+                ImageFile.WritePng(file, crop);
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

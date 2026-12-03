@@ -83,6 +83,18 @@ Kamera kareleri **arka plan iş parçacığında** işlenir; sonuç `BeginInvoke
 - "Güven yüzdesi" LBPH uzaklığından türetilmiş yaklaşık bir değerdir (gösterim amaçlı).
 - Kamera numarası (0, 1, …) birden fazla kamera varsa değiştirilebilir.
 
+## Testler
+
+`FaceRecognition.Tests` NuGet paketi kullanmayan küçük bir konsol projesidir; OpenCV ve Windows gerektirmez:
+
+```
+dotnet run --project FaceRecognition.Tests
+```
+
+Etiket → klasör adı kurallarını (`Vision/LabelRules.cs`) test eder: Türkçe karakterler korunur; `.`, `..`, `...` reddedilir; `CON`, `NUL`, `COM1` gibi Windows'un ayrılmış adları `_CON` olur; `Ali.` ile `Ali` aynı etikettir; etiket silme hiçbir zaman `dataset/` dışına çıkamaz.
+
+Görüntüler `Vision/ImageFile.cs` ile .NET üzerinden okunup yazılır (`ImDecode` / `ImEncode`), böylece Windows'un sistem dili Türkçe olmasa da `Şeyma`, `Işık` gibi klasör adlarında kayıt çalışır.
+
 ## Öğrenci
 
 - **Ad Soyad:** Zübeyir Aslan

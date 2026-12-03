@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    NuGet paketi kullanmayan küçük test projesi.
+    LabelRules OpenCV'ye ve WinForms'a bağlı olmadığı için doğrudan buraya bağlanarak (Link)
+    derlenir; böylece testler Windows'suz ve OpenCV'siz de çalışır:
+      dotnet run (proje: FaceRecognition.Tests)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>FaceRecognition.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\FaceRecognition\Vision\LabelRules.cs" Link="Linked\LabelRules.cs" />
+  </ItemGroup>
+
+</Project>
