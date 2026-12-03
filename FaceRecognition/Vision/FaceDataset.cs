@@ -24,26 +24,22 @@ namespace FaceRecognition.Vision
         }
 
         /// <summary>Etiket adını klasör adı olarak kullanılabilir hale getirir.</summary>
+        /// <remarks>Kurallar <see cref="LabelRules"/> içinde ("..", "CON", sondaki nokta…).</remarks>
         public static string NormalizeLabel(string label)
         {
-            if (string.IsNullOrWhiteSpace(label)) return null;
-            string name = label.Trim();
-            foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
-            return name.Length == 0 ? null : name;
+            return LabelRules.Normalize(label);
         }
 
         /// <summary>Bir yüz kesitini etiketin klasörüne kaydeder ve dosya yolunu döner.</summary>
         public string AddSample(string label, Mat face)
         {
-            string name = NormalizeLabel(label);
-            if (name == null) throw new ArgumentException("Etiket (kişi adı) boş olamaz.");
+            string folder = LabelRules.ResolveLabelFolder(RootFolder, label);
+            if (folder == null) throw new ArgumentException("Etiket (kişi adı) boş ya da geçersiz.");
             if (face == null || face.Empty()) throw new ArgumentException("Kaydedilecek yüz görüntüsü boş.");
 
-            string folder = Path.Combine(RootFolder, name);
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".png");
-            if (!Cv2.ImWrite(path, face))
-                throw new IOException("Görüntü kaydedilemedi: " + path);
+            ImageFile.WritePng(path, face);   // Unicode yol güvenli (Cv2.ImWrite değil)
             return path;
         }
 
@@ -78,7 +74,7 @@ namespace FaceRecognition.Vision
                 labelNames[id] = kv.Key;
                 foreach (string file in Directory.GetFiles(Path.Combine(RootFolder, kv.Key), "*.png"))
                 {
-                    Mat img = Cv2.ImRead(file, ImreadModes.Grayscale);
+                    Mat img = ImageFile.Read(file, ImreadModes.Grayscale);
                     if (img.Empty()) { img.Dispose(); continue; }   // bozuk dosyayı atla
 
                     if (img.Width != ImageUtils.FaceSize || img.Height != ImageUtils.FaceSize)
@@ -92,9 +88,14 @@ namespace FaceRecognition.Vision
         }
 
         /// <summary>Bir etiketin tüm örneklerini siler.</summary>
+        /// <remarks>
+        /// Yalnızca dataset'in doğrudan alt klasörü silinir; ".." gibi bir değer üst klasörü
+        /// (model dosyaları, captures/) asla silemez.
+        /// </remarks>
         public void DeleteLabel(string label)
         {
-            string folder = Path.Combine(RootFolder, label);
+            string folder = LabelRules.ResolveLabelFolder(RootFolder, label);
+            if (folder == null) return;
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
     }

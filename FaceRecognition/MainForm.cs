@@ -150,7 +150,7 @@ namespace FaceRecognition
             if (openImageDialog.ShowDialog(this) != DialogResult.OK) return;
             if (_camera.IsRunning) StopCamera();
 
-            using (Mat img = OpenCvSharp.Cv2.ImRead(openImageDialog.FileName, OpenCvSharp.ImreadModes.Color))
+            using (Mat img = ImageFile.Read(openImageDialog.FileName, OpenCvSharp.ImreadModes.Color))
             {
                 if (img.Empty())
                 {
